@@ -1,0 +1,29 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local databases
+instance/
+*.db
+*.sqlite3
+
+# Uploads and generated output
+uploads/
+static/uploads/
+scraped_lectures/
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/

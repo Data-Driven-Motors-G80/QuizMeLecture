@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Scraper - Drag & Drop Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .drop-zone {
+            border: 3px dashed #cbd5e0;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: #e6f3ff;
+            transform: scale(1.02);
+        }
+
+        .drop-zone.drag-over::before {
+            opacity: 0.1;
+        }
+
+        .drop-zone-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over .upload-icon {
+            color: #667eea;
+            transform: scale(1.1);
+        }
+
+        .drop-zone h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #374151;
+        }
+
+        .drop-zone p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .browse-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        select {
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .process-btn {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            disabled: opacity 0.5;
+        }
+
+        .process-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .process-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .file-list {
+            margin: 20px 0;
+        }
+
+        .file-item {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e0;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .file-details h4 {
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        .file-details p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #10b981, #059669);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-item {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #0c4a6e;
+        }
+
+        .download-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .result-preview {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Lecture Scraper</h1>
+            <p>Extract text from your PDF and PowerPoint lecture files with ease</p>
+        </div>
+
+        <div class="main-content">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-content">
+                    <div class="upload-icon">📁</div>
+                    <h3>Drop your lecture files here</h3>
+                    <p>Support for PDF (.pdf) and PowerPoint (.pptx, .ppt) files</p>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.pptx,.ppt">
+                        <button class="browse-btn">Browse Files</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="outputFormat">Output Format:</label>
+                    <select id="outputFormat">
+                        <option value="json">JSON (Structured Data)</option>
+                        <option value="md" selected>Markdown (Formatted Text)</option>
+                        <option value="txt">Plain Text</option>
+                    </select>
+                </div>
+                <button class="process-btn" id="processBtn" disabled>
+                    🚀 Process Files
+                </button>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <div class="file-list" id="fileList"></div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">Processing files...</p>
+            </div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        class LectureScraperUI {
+            constructor() {
+                this.files = [];
+                this.results = [];
+                this.initializeElements();
+                this.setupEventListeners();
+            }
+
+            initializeElements() {
+                this.dropZone = document.getElementById('dropZone');
+                this.fileInput = document.getElementById('fileInput');
+                this.fileList = document.getElementById('fileList');
+                this.processBtn = document.getElementById('processBtn');
+                this.outputFormat = document.getElementById('outputFormat');
+                this.status = document.getElementById('status');
+                this.progressContainer = document.getElementById('progressContainer');
+                this.progressFill = document.getElementById('progressFill');
+                this.progressText = document.getElementById('progressText');
+                this.resultsContainer = document.getElementById('results');
+            }
+
+            setupEventListeners() {
+                // Drag and drop events
+                this.dropZone.addEventListener('dragover', this.handleDragOver.bind(this));
+                this.dropZone.addEventListener('dragleave', this.handleDragLeave.bind(this));
+                this.dropZone.addEventListener('drop', this.handleDrop.bind(this));
+
+                // File input
+                this.fileInput.addEventListener('change', this.handleFileSelect.bind(this));
+
+                // Process button
+                this.processBtn.addEventListener('click', this.processFiles.bind(this));
+
+                // Prevent default drag behaviors on the document
+                document.addEventListener('dragover', (e) => e.preventDefault());
+                document.addEventListener('drop', (e) => e.preventDefault());
+            }
+
+            handleDragOver(e) {
+                e.preventDefault();
+                this.dropZone.classList.add('drag-over');
+            }
+
+            handleDragLeave(e) {
+                e.preventDefault();
+                if (!this.dropZone.contains(e.relatedTarget)) {
+                    this.dropZone.classList.remove('drag-over');
+                }
+            }
+
+            handleDrop(e) {
+                e.preventDefault();
+                this.dropZone.classList.remove('drag-over');
+                
+                const files = Array.from(e.dataTransfer.files);
+                this.addFiles(files);
+            }
+
+            handleFileSelect(e) {
+                const files = Array.from(e.target.files);
+                this.addFiles(files);
+            }
+
+            addFiles(newFiles) {
+                const supportedTypes = ['.pdf', '.pptx', '.ppt'];
+                const validFiles = newFiles.filter(file => {
+                    const extension = '.' + file.name.split('.').pop().toLowerCase();
+                    return supportedTypes.includes(extension);
+                });
+
+                if (validFiles.length !== newFiles.length) {
+                    this.showStatus('Some files were skipped. Only PDF and PowerPoint files are supported.', 'error');
+                }
+
+                // Add new files, avoiding duplicates
+                validFiles.forEach(file => {
+                    const isDuplicate = this.files.some(existingFile => 
+                        existingFile.name === file.name && existingFile.size === file.size
+                    );
+                    
+                    if (!isDuplicate) {
+                        this.files.push(file);
+                    }
+                });
+
+                this.updateFileList();
+                this.updateProcessButton();
+
+                if (validFiles.length > 0) {
+                    this.showStatus(`Added ${validFiles.length} file(s) for processing`, 'success');
+                }
+            }
+
+            updateFileList() {
+                if (this.files.length === 0) {
+                    this.fileList.innerHTML = '';
+                    return;
+                }
+
+                const html = this.files.map((file, index) => {
+                    const extension = '.' + file.name.split('.').pop().toLowerCase();
+                    const icon = extension === '.pdf' ? '📄' : '📊';
+                    const size = this.formatFileSize(file.size);
+
+                    return `
+                        <div class="file-item">
+                            <div class="file-info">
+                                <div class="file-icon">${icon}</div>
+                                <div class="file-details">
+                                    <h4>${file.name}</h4>
+                                    <p>${size} • ${extension.toUpperCase()}</p>
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="scraperUI.removeFile(${index})">
+                                Remove
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                this.fileList.innerHTML = html;
+            }
+
+            removeFile(index) {
+                this.files.splice(index, 1);
+                this.updateFileList();
+                this.updateProcessButton();
+                
+                if (this.files.length === 0) {
+                    this.showStatus('All files removed', 'info');
+                }
+            }
+
+            updateProcessButton() {
+                this.processBtn.disabled = this.files.length === 0;
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            showStatus(message, type) {
+                this.status.textContent = message;
+                this.status.className = `status ${type}`;
+                this.status.style.display = 'block';
+                
+                setTimeout(() => {
+                    this.status.style.display = 'none';
+                }, 5000);
+            }
+
+            async processFiles() {
+                if (this.files.length === 0) return;
+
+                this.processBtn.disabled = true;
+                this.progressContainer.style.display = 'block';
+                this.resultsContainer.style.display = 'none';
+                this.results = [];
+
+                for (let i = 0; i < this.files.length; i++) {
+                    const file = this.files[i];
+                    const progress = ((i + 1) / this.files.length) * 100;
+                    
+                    this.progressFill.style.width = `${progress}%`;
+                    this.progressText.textContent = `Processing ${file.name}... (${i + 1}/${this.files.length})`;
+
+                    try {
+                        const content = await this.processFile(file);
+                        this.results.push({
+                            fileName: file.name,
+                            content: content,
+                            success: true
+                        });
+                    } catch (error) {
+                        console.error(`Error processing ${file.name}:`, error);
+                        this.results.push({
+                            fileName: file.name,
+                            error: error.message,
+                            success: false
+                        });
+                    }
+
+                    // Small delay to show progress
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                this.progressContainer.style.display = 'none';
+                this.processBtn.disabled = false;
+                this.displayResults();
+            }
+
+            async processFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const extension = '.' + file.name.split('.').pop().toLowerCase();
+                            let extractedContent;
+
+                            if (extension === '.pdf') {
+                                extractedContent = this.extractFromPDF(e.target.result, file.name);
+                            } else if (['.pptx', '.ppt'].includes(extension)) {
+                                extractedContent = this.extractFromPowerPoint(e.target.result, file.name);
+                            } else {
+                                throw new Error('Unsupported file type');
+                            }
+
+                            resolve(extractedContent);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+
+                    reader.onerror = () => reject(new Error('Failed to read file'));
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+
+            extractFromPDF(arrayBuffer, fileName) {
+                // Note: This is a simplified extraction for the demo
+                // In a real implementation, you'd use pdf-lib or PDF.js
+                return {
+                    file_type: 'PDF',
+                    file_name: fileName,
+                    full_text: `[PDF Content from ${fileName}]\n\nThis is a demo extraction. In a real implementation, this would contain:\n\n- Extracted text from all pages\n- Properly formatted bullet points\n- Table content\n- Metadata information\n\nTo get full functionality, use the Python backend scraper.`,
+                    pages: [
+                        {
+                            page_number: 1,
+                            text: "Sample extracted text with bullet points:\n- Key concept 1\n- Key concept 2\n- Key concept 3"
+                        }
+                    ]
+                };
+            }
+
+            extractFromPowerPoint(arrayBuffer, fileName) {
+                // Note: This is a simplified extraction for the demo
+                // In a real implementation, you'd need a proper PPTX parser
+                return {
+                    file_type: 'PowerPoint',
+                    file_name: fileName,
+                    full_text: `[PowerPoint Content from ${fileName}]\n\nThis is a demo extraction. In a real implementation, this would contain:\n\n- Text from all slides\n- Slide titles and content\n- Speaker notes\n- Properly formatted bullet points\n- Slide numbering\n\nTo get full functionality, use the Python backend scraper.`,
+                    slides: [
+                        {
+                            slide_number: 1,
+                            title: "Sample Slide Title",
+                            text: "Sample slide content with:\n- Bullet point 1\n- Bullet point 2\n- Bullet point 3",
+                            notes: "Sample speaker notes"
+                        }
+                    ]
+                };
+            }
+
+            displayResults() {
+                const successfulResults = this.results.filter(r => r.success);
+                const failedResults = this.results.filter(r => !r.success);
+
+                if (successfulResults.length > 0) {
+                    this.showStatus(`Successfully processed ${successfulResults.length} file(s)!`, 'success');
+                }
+
+                if (failedResults.length > 0) {
+                    this.showStatus(`Failed to process ${failedResults.length} file(s)`, 'error');
+                }
+
+                const html = this.results.map(result => {
+                    if (result.success) {
+                        const preview = result.content.full_text.substring(0, 300) + '...';
+                        return `
+                            <div class="result-item">
+                                <div class="result-header">
+                                    <span class="result-title">✅ ${result.fileName}</span>
+                                    <button class="download-btn" onclick="scraperUI.downloadResult('${result.fileName}')">
+                                        Download ${this.outputFormat.value.toUpperCase()}
+                                    </button>
+                                </div>
+                                <div class="result-preview">${preview}</div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="result-item">
+                                <div class="result-header">
+                                    <span class="result-title">❌ ${result.fileName}</span>
+                                </div>
+                                <div class="result-preview">Error: ${result.error}</div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+
+                this.resultsContainer.innerHTML = html;
+                this.resultsContainer.style.display = 'block';
+            }
+
+            downloadResult(fileName) {
+                const result = this.results.find(r => r.fileName === fileName && r.success);
+                if (!result) return;
+
+                const format = this.outputFormat.value;
+                let content, mimeType, fileExtension;
+
+                switch (format) {
+                    case 'json':
+                        content = JSON.stringify(result.content, null, 2);
+                        mimeType = 'application/json';
+                        fileExtension = 'json';
+                        break;
+                    case 'md':
+                        content = this.formatAsMarkdown(result.content);
+                        mimeType = 'text/markdown';
+                        fileExtension = 'md';
+                        break;
+                    case 'txt':
+                        content = this.formatAsText(result.content);
+                        mimeType = 'text/plain';
+                        fileExtension = 'txt';
+                        break;
+                }
+
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                
+                const baseName = fileName.split('.')[0];
+                const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${baseName}_${timestamp}.${fileExtension}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            formatAsMarkdown(content) {
+                let md = `# ${content.file_name}\n\n`;
+                md += `**File Type:** ${content.file_type}\n\n`;
+
+                if (content.file_type === 'PowerPoint' && content.slides) {
+                    content.slides.forEach(slide => {
+                        md += `## Slide ${slide.slide_number}\n\n`;
+                        if (slide.title) {
+                            md += `**Title:** ${slide.title}\n\n`;
+                        }
+                        if (slide.text) {
+                            md += `${slide.text}\n\n`;
+                        }
+                        if (slide.notes) {
+                            md += `**Speaker Notes:** ${slide.notes}\n\n`;
+                        }
+                    });
+                } else if (content.file_type === 'PDF' && content.pages) {
+                    content.pages.forEach(page => {
+                        md += `## Page ${page.page_number}\n\n`;
+                        md += `${page.text}\n\n`;
+                    });
+                }
+
+                return md;
+            }
+
+            formatAsText(content) {
+                let txt = `File: ${content.file_name}\n`;
+                txt += `Type: ${content.file_type}\n`;
+                txt += '='.repeat(50) + '\n\n';
+                txt += content.full_text;
+                return txt;
+            }
+        }
+
+        // Initialize the application
+        const scraperUI = new LectureScraperUI();
+    </script>
+</body>
+</html>
