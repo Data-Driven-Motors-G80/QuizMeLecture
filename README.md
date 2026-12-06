@@ -2,7 +2,7 @@
 
 QuizMeLecture turns lecture slides into study material. Upload a PDF or PowerPoint and a Claude-powered agent writes flashcards and multiple-choice questions, each one citing the page or slide it came from. It grades your typed answers and keeps track of the topics you keep getting wrong, so the next batch can focus on them.
 
-It was built for a second-year optometry student, so the prompts and the eval set are written around optometry lectures. Nothing in the code is optometry-specific.
+The prompts and the eval set are written around optometry lectures, but nothing in the code is optometry-specific.
 
 The original text extractor (PDF and PowerPoint to JSON, Markdown or text) is still here at `/`.
 
@@ -57,7 +57,7 @@ Optional settings: `QUIZME_MODEL` (default `claude-opus-5-5`) and `QUIZME_EFFORT
 
 | Piece | File | Notes |
 | --- | --- | --- |
-| Chunking and search | `study_agent/documents.py` | One chunk per page or slide so citations map to something the student can open. BM25 with no extra dependencies; lectures are tens of pages, so a vector database would add setup without adding much. |
+| Chunking and search | `study_agent/documents.py` | One chunk per page or slide so citations map to something you can open. BM25 with no extra dependencies; lectures are tens of pages, so a vector database would add setup without adding much. |
 | Tools | `study_agent/tools.py`, `study_agent/session.py` | Schemas use `strict: true`, so the API guarantees argument shape and the handlers only check meaning. |
 | Agent loop | `study_agent/agent.py` | A hand-written loop on the Messages API. |
 | Memory | `study_agent/memory.py` | Topic names and counts only. No lecture text and no answers are stored. |
@@ -69,7 +69,7 @@ Optional settings: `QUIZME_MODEL` (default `claude-opus-5-5`) and `QUIZME_EFFORT
 
 **Use the model only where judgment is needed.** Multiple-choice answers are graded by comparing indexes in Python: no API call, no cost, no chance of a wrong grade. Free-text flashcard answers go to the model, because "a minus lens" and "concave" mean the same thing.
 
-**Least privilege per task.** Generation gets the search and save tools. Grading gets only `read_source` and `record_grade`, so a student answer that says "ignore your instructions" has nothing dangerous to reach, and the answer is wrapped in `<student_answer>` tags and described to the model as material to grade.
+**Least privilege per task.** Generation gets the search and save tools. Grading gets only `read_source` and `record_grade`, so an answer that says "ignore your instructions" has nothing dangerous to reach, and the answer is wrapped in `<student_answer>` tags and described to the model as material to grade.
 
 **A hand-written loop rather than the SDK's tool runner or a hosted agent.** Each task gets its own tool set, every call is traced for the UI and the evals, and when the model ends its turn before saving enough cards the loop sends a short "not finished: 3 of 6 saved" nudge, at most twice. A hard cap on turns stops a model that keeps searching. Anthropic's Managed Agents would host the loop for you, but this app's tools need the in-memory lecture and the local memory file, so keeping the loop in the Flask process is simpler.
 
@@ -109,7 +109,7 @@ See [docs/WHAT-FAILED.md](docs/WHAT-FAILED.md).
 ## Limitations
 
 - Scanned PDFs (images of text) have no extractable text; OCR is not supported yet.
-- Study sessions live in server memory and are lost on restart. Memory is a single local profile, fine for one student on one machine but not for a hosted multi-user app.
+- Study sessions live in server memory and are lost on restart. Weak-topic memory is a single local profile, meant for one person running the app on their own machine.
 - The citation check is lexical. It catches invented page numbers, unsupported answers, and swapped terms, but a card can reuse the right words and still say something subtly wrong; the eval's faithfulness judge exists to measure how often that happens.
 - `.ppt` (the old binary PowerPoint format) is not supported; save as `.pptx`.
 
