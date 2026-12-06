@@ -27,3 +27,6 @@ scraped_lectures/
 .DS_Store
 .vscode/
 .idea/
+
+# Eval run reports (regenerate with python -m evals.run_evals)
+evals/results/

@@ -1,0 +1,16 @@
+{
+  "_note": "Synthetic lecture written for this eval from standard textbook facts. It is not course material.",
+  "file_name": "refraction_basics.pdf",
+  "file_type": "PDF",
+  "pages": [
+    {"page_number": 1, "combined": "Refractive Errors and Accommodation\nOPTOM 2xx, Week 3\nLearning objectives: describe the main refractive errors, explain accommodation, record visual acuity."},
+    {"page_number": 2, "combined": "Emmetropia\nIn emmetropia, parallel rays of light focus on the retina when accommodation is relaxed. The far point of an emmetropic eye is at optical infinity. Any eye that does not meet this condition has ametropia (a refractive error)."},
+    {"page_number": 3, "combined": "Myopia\nIn myopia, parallel light focuses in front of the retina when accommodation is relaxed. Distance vision is blurred while near vision is usually clear. The far point lies at a finite distance in front of the eye. Axial myopia is caused by an eye that is too long; refractive myopia by too much refractive power in the cornea or lens. Myopia is corrected with a concave (minus) lens, which diverges light."},
+    {"page_number": 4, "combined": "Hyperopia\nIn hyperopia, parallel light focuses behind the retina when accommodation is relaxed. Young patients can often overcome low hyperopia by accommodating, which can cause eye strain and headaches with near work. Hyperopia that is hidden by accommodation is called latent hyperopia; a cycloplegic refraction, which paralyses accommodation, reveals it. Hyperopia is corrected with a convex (plus) lens, which converges light."},
+    {"page_number": 5, "combined": "Astigmatism\nIn astigmatism, the refractive power of the eye differs between meridians, so a point of light forms two line foci instead of a single point focus. It most often arises from a toric cornea. In with-the-rule astigmatism the vertical meridian is the steepest; in against-the-rule astigmatism the horizontal meridian is the steepest. Astigmatism is corrected with a cylindrical or toric lens."},
+    {"page_number": 6, "combined": "Presbyopia\nPresbyopia is the age-related loss of accommodation as the crystalline lens becomes less elastic. Patients notice difficulty with near tasks, typically from around 40 to 45 years of age, and often hold reading material further away. Presbyopia is corrected with a plus reading addition, for example in reading glasses, bifocals or progressive lenses."},
+    {"page_number": 7, "combined": "Accommodation\nDuring accommodation the ciliary muscle contracts, the zonules relax, and the crystalline lens becomes more convex, which increases its refractive power. The amplitude of accommodation declines steadily with age. Hofstetter's formula for the average amplitude of accommodation is 18.5 minus 0.3 times the age in years, in dioptres."},
+    {"page_number": 8, "combined": "Visual acuity\nIn Snellen notation the numerator is the test distance and the denominator is the distance at which a standard eye can just resolve the letter. 6/6 in metres is equivalent to 20/20 in feet. On a logMAR chart, a score of 0.0 is equivalent to 6/6, and lower scores mean better acuity."},
+    {"page_number": 9, "combined": "Reading and assessment\nRequired reading: chapters 4 and 5 of the course text. Quiz 2 opens in week 5. Lab sign-up sheets are on the course page."}
+  ]
+}
