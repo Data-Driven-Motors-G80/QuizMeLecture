@@ -6,6 +6,8 @@ The prompts and the eval set are written around optometry lectures, but nothing 
 
 The original text extractor (PDF and PowerPoint to JSON, Markdown or text) is still here at `/`.
 
+**Version 1.0.** Study mode (flashcards, quizzes, answer grading, weak-topic tracking) and the text extractor are both complete in this release.
+
 ## What it does
 
 - **Flashcards and quizzes with citations.** Every card shows "Page 4" or "Slide 12", and the app refuses to save a card the cited page does not support.
