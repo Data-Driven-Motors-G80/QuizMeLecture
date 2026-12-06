@@ -21,6 +21,10 @@ CORS(app)
 
 app.config['UPLOAD_FOLDER'] = 'uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# Study agent (flashcards, quizzes, grading) lives under /study
+from study_agent.web import bp as study_bp
+app.register_blueprint(study_bp)
 # --- End Flask App Configuration ---
 
 
