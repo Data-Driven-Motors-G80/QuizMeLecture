@@ -118,3 +118,7 @@ See [docs/WHAT-FAILED.md](docs/WHAT-FAILED.md).
 ## Tech stack
 
 Python, Flask, Anthropic Python SDK, pdfplumber, python-pptx, vanilla HTML/CSS/JavaScript, pytest, GitHub Actions
+
+## License
+
+MIT. See [LICENSE](LICENSE).
